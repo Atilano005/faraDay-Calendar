@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>faraDay</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">faraday</div>
+  <div class="nav-controls">
+    <button class="btn-icon" id="prevBtn">&#8592;</button>
+    <span class="current-label" id="currentLabel"></span>
+    <button class="btn-icon" id="nextBtn">&#8594;</button>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;">
+    <span class="save-indicator" id="saveIndicator">&#9679; saved</span>
+    <button class="btn" id="todayBtn">Today</button>
+    <div class="view-tabs">
+      <button class="btn active" id="tabMonth" onclick="switchView('month')">Month</button>
+      <button class="btn" id="tabWeek" onclick="switchView('week')">Week</button>
+      <button class="btn" id="tabDay" onclick="switchView('day')">Day</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="monthView" class="active">
+    <div class="month-grid-header" id="dayLabels"></div>
+    <div class="month-grid" id="monthGrid"></div>
+  </div>
+  <div id="weekView">
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+  <div id="dayView">
+    <div class="day-view-header">
+      <div class="big-date" id="dayViewDate"></div>
+      <div class="big-dow" id="dayViewDow"></div>
+    </div>
+    <div class="day-timeline" id="dayTimeline"></div>
+  </div>
+</main>
+
+<button class="add-event-fab" id="fabAdd" title="Add Event">+</button>
+
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-title" id="addModalTitle">NEW EVENT</div>
+    <button class="modal-close" onclick="closeModal('addModal')">&#215;</button>
+    <div class="field">
+      <label>Event Title</label>
+      <input type="text" id="evTitle" placeholder="Meeting, Birthday, Deadline..." />
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="evDesc" placeholder="Add details..."></textarea>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="evDate" />
+    </div>
+    <div class="field">
+      <label>Time</label>
+      <div class="time-row">
+        <input type="time" id="evStart" value="09:00" />
+        <input type="time" id="evEnd" value="10:00" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="color-row" id="colorPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteEvBtn" onclick="deleteCurrentEvent()" style="display:none">Delete</button>
+      <button class="btn" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('detailModal')">&#215;</button>
+    <div class="event-detail-color-bar" id="detailColorBar"></div>
+    <div class="event-detail-title" id="detailTitle"></div>
+    <div class="event-detail-time" id="detailTime"></div>
+    <div class="event-detail-desc" id="detailDesc"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="editFromDetail()">Edit</button>
+      <button class="btn" onclick="closeModal('detailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
