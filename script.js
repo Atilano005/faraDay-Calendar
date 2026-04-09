@@ -15,7 +15,7 @@ let selectedColor  = PRESET_COLORS[0];
 let customColor    = '#ffffff';
 
 
-// ── Persistence via local Python server ──────────────────────────────────────
+// Persistencia de servidor local
 async function saveData() {
   try {
     await fetch('/save', {
@@ -44,11 +44,11 @@ function flashSaved() {
   setTimeout(() => { el.textContent = '· saved'; el.classList.remove('saved'); }, 1500);
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// Ayudas de numeracion
 function dateKey(y, m, d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 function parseKey(k) { const [y,m,d] = k.split('-').map(Number); return { y, m: m-1, d }; }
 
-// ── View switching ────────────────────────────────────────────────────────────
+// Cambio de pagina
 function switchView(v) {
   currentView = v;
   ['month','week','day'].forEach(x => {
@@ -75,7 +75,7 @@ function render() {
   else                              renderDay();
 }
 
-// ── Month view ────────────────────────────────────────────────────────────────
+// pantalla de mes
 function renderMonth() {
   const y = currentDate.getFullYear(), m = currentDate.getMonth();
   document.getElementById('currentLabel').textContent = `${MONTHS[m]} ${y}`;
@@ -147,7 +147,7 @@ function toggleCross(e, key) {
   renderMonth();
 }
 
-// ── Week view ─────────────────────────────────────────────────────────────────
+// pantalla de semana
 function renderWeek() {
   const dow       = currentDate.getDay();
   const weekStart = new Date(currentDate);
@@ -226,7 +226,7 @@ function renderWeek() {
   });
 }
 
-// ── Day view ──────────────────────────────────────────────────────────────────
+// pantalla de dia
 function renderDay() {
   const y = currentDate.getFullYear(), m = currentDate.getMonth(), d = currentDate.getDate();
   const key = dateKey(y, m, d);
@@ -276,7 +276,7 @@ function renderDay() {
   });
 }
 
-// ── Modals ────────────────────────────────────────────────────────────────────
+// Modal basico
 function openAddModal(dateStr, startTime, endTime) {
   editingEventId = null;
   document.getElementById('addModalTitle').textContent    = 'NEW EVENT';
