@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-data is saved automatically to faraday_data.json in the same folder
-Requires Python 3 — no extra packages needed.
+
+Datos guardados automagicamente a faraday_data.json en la carpeta actual
+Requiere Python 3 
 """
 
 import http.server
@@ -14,29 +15,29 @@ import time
 import webbrowser
 from urllib.parse import urlparse
 
-# ── Config ────────────────────────────────────────────────────────────────────
+#  Configuracion 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE  = os.path.join(SCRIPT_DIR, "faraday_data.json")
 PORT       = 6780
-TIMEOUT    = 15   # seconds without a heartbeat before shutting down
+TIMEOUT    = 15   # Segundos de inactividad para cerrar
 
 last_heartbeat = time.time()
 
-# Files the browser is allowed to request
+# Archivos permitidos para el navegador
 ALLOWED_FILES = {"index.html", "styles.css", "script.js"}
 
 
-# ── HTTP Request Handler ──────────────────────────────────────────────────────
+# HTTP Request Handler
 class faradayHandler(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
-        pass  # silence request logs
+        pass  # silenciar
 
     def do_GET(self):
         parsed = urlparse(self.path)
         path   = parsed.path.lstrip("/") or "index.html"
 
-        # ── Serve static files (html / css / js) ──────────────────────────────
+        # Archivos estaticos a servir (html / css / js) 
         if path in ALLOWED_FILES:
             file_path = os.path.join(SCRIPT_DIR, path)
             if not os.path.exists(file_path):
@@ -50,7 +51,7 @@ class faradayHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
 
-        # ── Load saved calendar data ───────────────────────────────────────────
+        # Cargar datos guardados
         elif parsed.path == "/load":
             if os.path.exists(DATA_FILE):
                 with open(DATA_FILE, "r", encoding="utf-8") as f:
@@ -62,7 +63,7 @@ class faradayHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data.encode("utf-8"))
 
-        # ── Heartbeat — resets the shutdown timer ──────────────────────────────
+        # Pulso — resetea el contador de cierre 
         elif parsed.path == "/heartbeat":
             global last_heartbeat
             last_heartbeat = time.time()
@@ -76,7 +77,7 @@ class faradayHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_POST(self):
-        # ── Save calendar data ─────────────────────────────────────────────────
+        # Guardar datos del cal
         if self.path == "/save":
             length = int(self.headers.get("Content-Length", 0))
             body   = self.rfile.read(length)
@@ -97,9 +98,9 @@ class faradayHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# Main 
 def main():
-    # Check that the required files are present
+    # Verificar archivos requeridos
     missing = [f for f in ALLOWED_FILES if not os.path.exists(os.path.join(SCRIPT_DIR, f))]
     if missing:
         print(f"ERROR: Missing files: {', '.join(missing)}")
@@ -116,13 +117,13 @@ def main():
   (Closes automatically when you close the browser tab)
     """)
 
-    # Open browser after a short delay
+    # Abrir navegador tras demora de inicializacion
     threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
 
-    # Watchdog — shuts down the server when the browser tab is closed
+    # Cierra servidor si la ventana esta cerrada
     def watchdog():
         global last_heartbeat
-        time.sleep(20)  # grace period for the browser to load and send first heartbeat
+        time.sleep(20)  # periodo inicial apra que el navegador envie el primer pulso
         while True:
             time.sleep(5)
             if time.time() - last_heartbeat > TIMEOUT:
